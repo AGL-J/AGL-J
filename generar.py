@@ -99,18 +99,3 @@ def cinta(nombre, cosas, fondo, color, sentido):
         f'<rect width="1280" height="100" fill="{fondo}"/><g class="x">{c}<g transform="translate({x:.0f} 0)">{c}</g></g>')
 cinta("tools-create.svg", ["Illustrator", "Photoshop", "After Effects", "Premiere Pro", "Higgsfield", "Figma", "Canva", "Remotion"], V, B, True)
 cinta("tools-build.svg", ["Claude Code", "TypeScript", "Python", "Astro", "Electron", "Supabase", "Netlify", "Google Workspace"], N, B, False)
-
-# ---------- Botones: seis recortes del mismo cartel; el que agenda va en rojo entero ----------
-BW, BH = 640, 150
-for i, (n, t, sub) in enumerate([("b-book", "BOOK A CALL", "30 minutes with me"), ("b-web", "REBRANND.COM", "My agency"),
-        ("b-ig-agl", "@AGLFLOW", "Instagram, just me"), ("b-ig-rebrannd", "@REBRANND.CO", "Instagram, the agency"),
-        ("b-behance", "BEHANCE", "Case studies"), ("b-linkedin", "LINKEDIN", "Julian Aguilar")]):
-    az = np.random.default_rng(40 + i); sube = i % 2
-    y = lambda a, b: float(az.uniform(a, b))
-    rama = [(445, 178, 7), (485, y(95, 118), 10), (535, y(60, 90), 12), (590, y(70, 105), 15), (680, y(10, 40), 20)]
-    if sube: rama = [(x, 150 - v, r) for x, v, r in rama]
-    noche = None if i == 0 else lambda x, y: 1.25 - (x - 330)/250
-    f = espinas.capas([rama], lambda x, y: np.clip((x - 520)/160, 0, 1)*.8, 3, 60 + i, noche, BH, BW)
-    guardar(f"{n}.svg", BW, BH, f"{t}: {sub}", f"{VIBRA}.r{{animation:r 7s ease-in-out -{i*1.7:.1f}s infinite}}@keyframes r{{0%,100%{{transform:scale(1.03)}}50%{{transform:scale(1.03) translate(-5px,3px)}}}}",
-        f'<rect width="{BW}" height="{BH}" fill="{ROJO}"/>' + (f'<g class="r">{grabado(f, BW, BH)}</g>' if i == 0 else grabado(f, BW, BH))
-        + texto(t, 32, 74, 35, f=ANCHA) + texto(sub, 34, 116, 28))
