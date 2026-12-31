@@ -4,7 +4,11 @@ from espinas import png, gaussian_filter
 
 E = 2                 # píxeles por unidad de dibujo
 AN, AL = 250, 180     # tamaño de cada objeto en el botón
-_x, _y = np.meshgrid((np.arange(AN*E) + .5)/E - AN/2, AL/2 - (np.arange(AL*E) + .5)/E)
+def lienzo(an, al, e=2):
+    global AN, AL, E, _x, _y
+    AN, AL, E = an, al, e
+    _x, _y = np.meshgrid((np.arange(int(an*e)) + .5)/e - an/2, al/2 - (np.arange(int(al*e)) + .5)/e)
+lienzo(AN, AL)
 
 # ---- piezas ----
 largo = lambda *v: np.sqrt(sum(a*a for a in v))
@@ -32,7 +36,7 @@ def giro(p, ax=0, ay=0, az=0):
 ESTRELLA = [(0, 1), (.2, .24), (.72, 0), (.2, -.24), (0, -1), (-.2, -.24), (-.72, 0), (-.2, .24)]
 
 COLOR = True   # los dibujos sobre el material solo se calculan al final
-def foto(escena, escala, cx=0, cy=0, semilla=1, cuadros=3):
+def foto(escena, escala, cx=0, cy=0, semilla=1, cuadros=3, cromo=False):
     """escena(p) -> (distancia, claridad del material). Cámara recta; luz de arriba a la izquierda."""
     global COLOR
     COLOR = False; X, Y = (_x-cx)/escala, (_y-cy)/escala; z = np.full(X.shape, 4.)
@@ -42,6 +46,9 @@ def foto(escena, escala, cx=0, cy=0, semilla=1, cuadros=3):
     luz = np.array([-.45, .72, .53]); dif = np.clip((n*luz[:, None, None]).sum(0), 0, 1)
     bri = np.clip((n*(luz+[0, 0, 1])[:, None, None]).sum(0)/np.sqrt(((luz+[0, 0, 1])**2).sum()), 0, 1)**28
     COLOR = True; tono = escena((X, Y, z))[1]*(dif*.95+.06) + bri*.6
+    if cromo:   # metal pulido: refleja un cielo de franjas claras y negras
+        ry, rx = 2*n[2]*n[1], 2*n[2]*n[0]; cielo = .5 + .5*np.sin(ry*4.2 + rx*1.6 + .5)
+        tono = escena((X, Y, z))[1]*np.clip(cielo**1.3*1.05 + .05, 0, 1) + bri*.9
     return revelar(toca, tono, semilla, cuadros)
 
 def revelar(toca, tono, semilla, cuadros=3):
@@ -95,19 +102,21 @@ def borrador():
         palo = np.maximum(r-.13, abs(x-.35)-.75)*.85
         return une(hoja(p, .3, -.16, -.35), hoja(p, .08, -.05, -.17), hoja(p, -.14, .05, 0), (palo, np.where(x > .92, .95, np.where(x > .78, .25, .6))), (cono((x, y, z), -.78, -.4, .006, .135), np.where(x < -.64, .02, 1.)))
     return foto(s, 80, 2, 0, 5)
-def ojo():
-    x, y = _x/108, (_y+4)/108; az = np.random.default_rng(6)
-    sup, inf = .5*np.clip(1-(x/1.02)**2, 0, 1)**.8, -.36*np.clip(1-(x/1.02)**2, 0, 1)**.9
-    dentro = (y < sup) & (y > inf); r = largo(x, y-.05); a = np.arctan2(y-.05, x)
-    fibras = np.interp(a, np.linspace(-np.pi, np.pi, 90), az.random(90))
-    tono = np.clip(1.02-abs(x)*.55-np.clip(1-(sup-y)/.2, 0, 1)*.75, 0, 1)
-    tono = np.where(r < .37, (.12+.5*fibras)*np.clip((r-.1)/.2, 0, 1), tono); tono = np.where(abs(r-.37) < .03, 0, tono)
-    tono = np.where(poligono(x*4.1, (y-.05)*4.1, ESTRELLA) < 0, 1., tono)
-    trazo = (abs(x) < 1.06) & (((y >= sup) & (y < sup+.13*np.clip(1.1-abs(x), 0, 1)+.03)) | ((y <= inf) & (y > inf-.05)))
-    for b in np.linspace(-.96, .96, 19):   # pestañas en punta
-        px, py = b, .5*(1-(b/1.02)**2)**.8+.04; L = .3+.16*np.sin(b*23); q = b*.75
-        for t in np.linspace(0, 1, 60): trazo |= largo(x-(px+np.sin(q*(.6+t*.7))*L*t), y-(py+np.cos(q*(.6+t*.7))*L*t)) < .036*(1-t)**1.1+.003
-    return revelar(dentro | trazo, np.where(trazo & ~dentro, 0, tono), 6)
+def dientes(p, filas, y0, sentido, arco):
+    """filas: (ángulo, ancho, largo, punta). Fundas de metal en herradura con curva de sonrisa; punta baja = colmillo."""
+    x, y, z = p; y = y - .13*x*x; d = None
+    for a, w, l, punta in filas:
+        u, v = x - arco[0]*np.sin(a), z - arco[1]*np.cos(a); c, s = np.cos(a*.8), np.sin(a*.8); u, v = c*u - s*v, s*u + c*v
+        h = sentido*(y0 - y); t = np.clip(h/l, 0, 1); k = np.maximum(1 - t**punta, .03); aw, av = w*k, .2*np.maximum(k, .1)**.7
+        encia = -h - .16*np.clip(1 - (u/w)**2, 0, 1)   # borde redondo contra la encía
+        e = np.maximum((((abs(u)/aw)**2.6 + (abs(v)/av)**2.6)**(1/2.6) - 1)*np.minimum(aw, av), np.maximum(h - l, encia))*.55
+        d = e if d is None else np.minimum(d, e)
+    return d
+def grills(f, y0, sentido, arco, cy, semilla):
+    f = f + [(-a, w, l, q) for a, w, l, q in f]
+    return foto(lambda p: (dientes(giro(p, .06, .14, .03), f, y0, sentido, arco), 1.), 72, 0, cy, semilla, cromo=True)
+def grills_arriba(): return grills([(1.22, .2, .5, 5), (.84, .25, 1.24, 1.5), (.47, .23, .58, 5), (.16, .25, .66, 5)], .66, 1, (1.32, .8), 0, 6)
+def grills_abajo(): return grills([(1.15, .19, .32, 5), (.76, .2, .62, 1.5), (.43, .19, .36, 5), (.14, .19, .36, 5)], -.86, -1, (1.16, .7), 2, 8)
 def huella():
     x, y = _x/62, _y/62; c, s = np.cos(.22), np.sin(.22); x, y = c*x+s*y, -s*x+c*y; az = np.random.default_rng(7)
     ruido = gaussian_filter(az.random(x.shape), 9); ruido = (ruido-ruido.mean())/ruido.std()
@@ -116,3 +125,45 @@ def huella():
     surco = np.sin(r*50); corte = gaussian_filter(az.random(x.shape), 2.4); corte = (corte-corte.mean())/corte.std()
     toca = (largo(x/.98, y/1.32) < 1+ruido*.02) & (surco > -.25) & (corte > -1.5)
     return revelar(toca, np.clip(surco*.75+.3+corte*.12, 0, 1)*np.clip(1.25-largo(x+.3, y-.5)*.42, 0, 1), 7)
+
+# ---- tarjetas ----
+def columna():
+    def s(p):
+        x, y, z = giro(p, .3, .4); a = np.arctan2(z, x); R = .5 - .05*y
+        fuste = np.maximum(largo(x, z) - R + .06*abs(np.sin(a*9))**.6, abs(y) - .95)*.7; q = (x, y, z)
+        t = lambda yy, r, m: tubo((x, y-yy, z), r, m, 1, .04)
+        return une((fuste, 1.), (t(1.02, .56, .06), 1.), (t(1.14, .68, .08), .9), (caja((x, y-1.31, z), (.78, .11, .78), .03), 1.), (t(-1.0, .6, .08), 1.), (t(-1.14, .72, .08), .9), (caja((x, y+1.32, z), (.84, .11, .84), .03), 1.))
+    return foto(s, 84, -6, 2, 21)
+def estrella3d(claro=1., semilla=22):
+    def s(p):
+        x, y, z = giro(p, -.18, .3, 0); d = poligono(x, y, ESTRELLA); return np.maximum(d, abs(z) - .03 - 1.5*np.clip(-d, 0, .3))*.5, claro
+    return foto(s, 138, 0, 0, semilla, cromo=True)
+def estrella_clara(): return estrella3d(1., 22)
+def estrella_oscura(): return estrella3d(.34, 23)
+def engrane(n, semilla, escala):
+    def s(p):
+        x, y, z = p; r, a = largo(x, y), np.arctan2(y, x)
+        d2 = np.maximum(r - .86 - .14*np.clip(np.cos(a*n)*3, -1, 1), .2 - r); luz = np.minimum(abs(r-.5) - .17, 9)
+        hueco = np.maximum(luz, .1 - abs(((a/(2*np.pi/5)) % 1) - .5)*r*1.26 + .0)
+        d = np.maximum(np.maximum(d2, abs(z) - .16 + .1*np.clip(r-.8, 0, 1)), -np.maximum(abs(r-.5) - .17, .09 - r*1.26*(.5 - abs(((a/(2*np.pi/5)) % 1) - .5))))
+        return d*.6, np.where(r > .74, .95, np.where(r < .3, .9, .55))
+    return foto(s, escala, 0, 0, semilla)
+def engrane_grande(): return engrane(12, 24, 114)
+def engrane_chico(): return engrane(8, 25, 76)
+def fabrica():
+    def s(p):
+        x, y, z = giro(p, .34, .55); d = caja((x+.1, y+.45, z), (1.25, .45, .6), .02)
+        diente = np.maximum(np.maximum(((x+1.35) % .625) * -.0 + y - ((x+1.35) % .6249)*.62 - .0, -y - .02), np.maximum(abs(x+.1) - 1.25, abs(z) - .6))*.6
+        ven = (abs(((x+1.35) % .417) - .208) < .13) & (abs(y+.38) < .15) & (z > .55); vl = (abs(((z+.6) % .4) - .2) < .11) & (abs(y+.38) < .15) & (abs(x+.1) > 1.2)
+        ch = lambda cx, cz, h: np.maximum(largo(x-cx, z-cz) - .17 + .05*(y-.4), abs(y - h/2) - h/2)*.8
+        ani = lambda h: np.where(abs(((y*3.2) % 1) - .5) < .22, .15, 1.)
+        return une((d, np.where(ven | vl, .0, .95)), (diente, .8), (ch(.86, -.28, 1.45), ani(1)), (ch(.36, -.28, 1.12), ani(1)), (caja((x+.1, y+.95, z), (1.4, .05, .75), .02), .5))
+    return foto(s, 96, 0, -30, 26)
+def microfono():
+    def s(p):
+        x, y, z = giro(p, -.05, .5, -.16); c = caja((x, y-.32, z), (.58, .86, .42), .4); surco = abs(((x*6.2+.5) % 1) - .5)
+        rejilla = np.where((abs(y-.32) > .14), np.where(surco < .2, .05, 1.), 1.); marco = np.where(abs(y-.32) < .14, .25, rejilla)
+        c = c + np.where((abs(y-.32) > .14) & (surco < .2), .035, 0)
+        cinta = caja((x, y-.32, z), (.62, .1, .46), .1)
+        return une((c*.7, marco), (cinta, 1.), (tubo((x, y+.72, z), .16, .22, 1, .03), .9), (tubo((x, y+1.2, z), .085, .4, 1), .6), (tubo((x, y+.93, z), .22, .05, 1, .03), 1.))
+    return foto(s, 104, 0, -6, 27)

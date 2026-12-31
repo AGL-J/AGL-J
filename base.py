@@ -1,6 +1,6 @@
 """Letra, estrella y marco que comparten las piezas del perfil.
 Todo texto se convierte en trazo: GitHub no carga fuentes dentro de un SVG."""
-import base64
+import base64, re
 from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import BoundsPen
@@ -42,3 +42,11 @@ def guardar(nombre, w, h, titulo, css, cuerpo):
 VIBRA = ".q{animation:q .48s step-end infinite}@keyframes q{0%{opacity:1}33.4%,100%{opacity:0}}"
 def grabado(cuadros, w, h):
     return "".join(f'<image class="q" style="animation-delay:-{i*.16:.2f}s" {"" if i == 0 else 'opacity="0"'} width="{w}" height="{h}" href="data:image/png;base64,{base64.b64encode(c).decode()}"/>' for i, c in enumerate(cuadros))
+
+def logos(L):
+    """Logotipos originales de AGL y REBRANND, sin redibujar."""
+    trazos = re.findall(r'<path d="([^"]+)"', (L / "agl-texto.svg").read_text(encoding="utf8"))
+    def agl(x, y, w, extra=""):
+        p = "".join(f'<path {extra.format(i=i)} d="{d}"/>' for i, d in enumerate(trazos))
+        return f'<g fill="{B}" transform="translate({x} {y}) scale({w/1416:.4f}) translate(-11580.06 -3436.8)">{p}</g>'
+    return agl, re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
