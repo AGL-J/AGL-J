@@ -3,10 +3,12 @@
 </p>
 
 <p align="center">
-  <a href="https://rebrannd.com/reservar"><img src="assets/b-book.svg" height="40" alt="Book a call"></a>
-  <a href="https://rebrannd.com"><img src="assets/b-web.svg" height="40" alt="rebrannd.com"></a>
-  <a href="https://www.behance.net/gallery/260527373/REBRANND-Identidad-y-web"><img src="assets/b-behance.svg" height="40" alt="Behance"></a>
-  <a href="https://www.linkedin.com/in/julian-aguilar-826b8b26a/"><img src="assets/b-linkedin.svg" height="40" alt="LinkedIn"></a>
+  <a href="https://rebrannd.com/reservar"><img src="assets/b-book.svg" width="49%" alt="Book a call: 30 minutes with me"></a>
+  <a href="https://rebrannd.com"><img src="assets/b-web.svg" width="49%" alt="rebrannd.com, my agency"></a>
+  <a href="https://www.instagram.com/aglflow/"><img src="assets/b-ig-agl.svg" width="49%" alt="Instagram: @aglflow, just me"></a>
+  <a href="https://www.instagram.com/rebrannd.co/"><img src="assets/b-ig-rebrannd.svg" width="49%" alt="Instagram: @rebrannd.co, the agency"></a>
+  <a href="https://www.behance.net/gallery/260527373/REBRANND-Identidad-y-web"><img src="assets/b-behance.svg" width="49%" alt="Behance: case studies"></a>
+  <a href="https://www.linkedin.com/in/julian-aguilar-826b8b26a/"><img src="assets/b-linkedin.svg" width="49%" alt="LinkedIn: Julian Aguilar"></a>
 </p>
 
 ## Good enough was never the plan.

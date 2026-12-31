@@ -38,7 +38,7 @@ for f, t in ((1, "Mon"), (3, "Wed"), (5, "Fri")): rejilla += texto(t, 62, Y + f*
 
 # Mismo cartel de la portada: rojo que se deshace en negro y espinas por detrás del número
 suelto = lambda x, y: np.clip((abs(x - 640) - 300)/300, .15, 1)*.9
-fondo = espinas.capas([[(-50,250,34),(90,190,26),(300,70,18),(520,120,20),(760,50,17),(980,110,22),(1150,60,28),(1340,130,40)]], suelto, 3, 21, (190, 318), ALTO)
+fondo = espinas.capas([[(-50,250,34),(90,190,26),(300,70,18),(520,120,20),(760,50,17),(980,110,22),(1150,60,28),(1340,130,40)]], suelto, 3, 21, lambda x, y: (y - 190)/128, ALTO)
 titulo = f"{total} DAYS"; t = min(1156 / ancho(titulo, 1, ANCHA), 225)
 cuerpo = f'<rect width="1280" height="{ALTO}" fill="{ROJO}"/><g class="r">{grabado(fondo, 1280, ALTO)}</g>'
 cuerpo += texto(titulo, 56, 214, t, f=ANCHA, extra='class="l"') + texto("of building", 62, 272, 40, extra='class="l"') + texto("Last 4 months", 1218, 272, 40, ancla="f", extra='class="l"') + rejilla

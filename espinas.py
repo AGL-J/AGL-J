@@ -53,16 +53,16 @@ def png(visible, blanco):
     im = Image.fromarray(idx, "P"); im.putpalette([0, 0, 0, 0, 0, 0, 255, 255, 255]); b = io.BytesIO()
     im.save(b, "PNG", transparency=0, bits=2, optimize=True); return b.getvalue()
 
-def capas(ramas, desenfoque, cuadros=3, semilla=7, noche=None, alto=640):
+def capas(ramas, desenfoque, cuadros=3, semilla=7, noche=None, alto=640, ancho=W):
     """Un juego de cuadros con el mismo dibujo y distinto grano, para que vibre como impreso."""
-    az = np.random.default_rng(semilla); PH, PW = int(alto*E), int(W*E); z = np.zeros((PH, PW))
+    az = np.random.default_rng(semilla); PH, PW = int(alto*E), int(ancho*E); z = np.zeros((PH, PW))
     for r in ramas: rama(z, r, az)
     yy, xx = np.mgrid[0:PH, 0:PW]; borde = np.clip(desenfoque(xx/E, yy/E), 0, 1)
     r = []
     for _ in range(cuadros):
         v, b = grano(z, az, borde)
-        if noche:   # el rojo se deshace en negro entre estas dos alturas
-            n = az.random((PH, PW)) < np.clip((yy/E - noche[0])/(noche[1] - noche[0]), 0, 1)**1.6
+        if noche:   # probabilidad de negro en cada punto: el rojo se deshace
+            n = az.random((PH, PW)) < np.clip(noche(xx/E, yy/E), 0, 1)**1.6
             b &= v; v = v | n
         r.append(png(v, b))
     return r

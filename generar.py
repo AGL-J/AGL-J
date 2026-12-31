@@ -17,7 +17,7 @@ RB = re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encodin
 # ---------- Portada: cartel rojo; una enredadera de espinas con grano se teje por delante y por detrás de AGL ----------
 X0, X1 = 100, 1180; A = X1 - X0; W0, H0 = 1280, 640
 y2 = 116; ha = A * 357 / 1416
-atras = espinas.capas([[(-40,190,22),(110,62,26),(330,34,17),(560,92,19),(800,36,18),(1010,64,22),(1320,-30,28)]], lambda x, y: .8 + 0*x, 3, 3, (385, 520))
+atras = espinas.capas([[(-40,190,22),(110,62,26),(330,34,17),(560,92,19),(800,36,18),(1010,64,22),(1320,-30,28)]], lambda x, y: .8 + 0*x, 3, 3, lambda x, y: (y - 385)/135)
 frente = espinas.capas([[(-60,500,36),(90,440,28),(230,330,17),(400,285,12),(560,345,13),(700,300,12),(850,205,13),(1000,215,16),(1150,330,26),(1340,350,38)],
                         [(1150,330,20),(1200,470,24),(1290,610,34)]], lambda x, y: np.clip((abs(x-640)-400)/260, 0, 1)*.9, 3, 11)
 css = f""".l{{animation:sube 1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
@@ -100,7 +100,17 @@ def cinta(nombre, cosas, fondo, color, sentido):
 cinta("tools-create.svg", ["Illustrator", "Photoshop", "After Effects", "Premiere Pro", "Higgsfield", "Figma", "Canva", "Remotion"], V, B, True)
 cinta("tools-build.svg", ["Claude Code", "TypeScript", "Python", "Astro", "Electron", "Supabase", "Netlify", "Google Workspace"], N, B, False)
 
-# ---------- Botones ----------
-for n, t, c in [("b-book", "Book a call", V), ("b-web", "rebrannd.com", N), ("b-behance", "Behance", N), ("b-linkedin", "LinkedIn", N)]:
-    w = round(ancho(t, 26) + 56)
-    (OUT / f"{n}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="56" viewBox="0 0 {w} 56" role="img" aria-label="{t}"><rect x="1.5" y="1.5" width="{w-3}" height="53" rx="6" fill="{c}" stroke="{B}" stroke-width="{0 if c == V else 1.5}"/>{texto(t, 28, 37, 26)}</svg>', encoding="utf8")
+# ---------- Botones: seis recortes del mismo cartel; el que agenda va en rojo entero ----------
+BW, BH = 640, 150
+for i, (n, t, sub) in enumerate([("b-book", "BOOK A CALL", "30 minutes with me"), ("b-web", "REBRANND.COM", "My agency"),
+        ("b-ig-agl", "@AGLFLOW", "Instagram, just me"), ("b-ig-rebrannd", "@REBRANND.CO", "Instagram, the agency"),
+        ("b-behance", "BEHANCE", "Case studies"), ("b-linkedin", "LINKEDIN", "Julian Aguilar")]):
+    az = np.random.default_rng(40 + i); sube = i % 2
+    y = lambda a, b: float(az.uniform(a, b))
+    rama = [(445, 178, 7), (485, y(95, 118), 10), (535, y(60, 90), 12), (590, y(70, 105), 15), (680, y(10, 40), 20)]
+    if sube: rama = [(x, 150 - v, r) for x, v, r in rama]
+    noche = None if i == 0 else lambda x, y: 1.25 - (x - 330)/250
+    f = espinas.capas([rama], lambda x, y: np.clip((x - 520)/160, 0, 1)*.8, 3, 60 + i, noche, BH, BW)
+    guardar(f"{n}.svg", BW, BH, f"{t}: {sub}", f"{VIBRA}.r{{animation:r 7s ease-in-out -{i*1.7:.1f}s infinite}}@keyframes r{{0%,100%{{transform:scale(1.03)}}50%{{transform:scale(1.03) translate(-5px,3px)}}}}",
+        f'<rect width="{BW}" height="{BH}" fill="{ROJO}"/>' + (f'<g class="r">{grabado(f, BW, BH)}</g>' if i == 0 else grabado(f, BW, BH))
+        + texto(t, 32, 74, 35, f=ANCHA) + texto(sub, 34, 116, 28))
