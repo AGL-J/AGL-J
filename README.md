@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/portada.svg" width="100%" alt="AGL. Obsessed now. Proven later. Founder and CEO of REBRANND. Say less.">
+  <img src="assets/portada.svg" width="100%" alt="AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less. Do more.">
 </p>
 
 <p align="center">
@@ -15,7 +15,7 @@ I'm **Julian Aguilar**, founder and CEO of [REBRANND](https://rebrannd.com). Onl
 
 Obsessed by nature, perfectionist by choice. I build brands, websites and AI systems, and I tear them down until there is nothing left to argue about. Ambition got me started. Obsession is why I'll win.
 
-## Proof in progress.
+## Progress looks good on me.
 
 <p align="center">
   <a href="https://rebrannd.com"><img src="assets/rebrannd.svg" width="49%" alt="REBRANND: brand architecture, webs, branding"></a>
@@ -108,9 +108,9 @@ He lives at the top of my screen. I talk, he answers out loud, drives the comput
 
 ## Every day counts
 
-<img src="assets/calendar.svg" width="100%" alt="Calendar of the days I worked in the last 6 months. Each star is a day, and a bigger star means more work.">
+<img src="assets/calendar.svg" width="100%" alt="Calendar of the days I worked in the last 4 months. Each star is a day, and a bigger star means more work.">
 
-<sub>Each star is a day I worked. The bigger the star, the more got done. Private work included.</sub>
+<sub>Each star is a day I worked. The bigger the star, the more got done. Commits and Claude sessions, private work included.</sub>
 
 ## The arsenal
 

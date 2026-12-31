@@ -12,22 +12,20 @@ def agl(x, y, w, extra=""):
     return f'<g fill="{B}" transform="translate({x} {y}) scale({w/1416:.4f}) translate(-11580.06 -3436.8)">{p}</g>'
 RB = re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
 
-# ---------- Portada: solo AGL; las estrellas de los ojos viven en los bordes ----------
-X0, X1 = 150, 1130; A = X1 - X0
+# ---------- Portada: AGL en blanco y todo lo demás en vino. Pocas estrellas y enormes, cortadas por el borde, para que no parezca espacio ----------
+X0, X1 = 150, 1130; A = X1 - X0; W0, H0 = 1280, 640
 css = f""".l{{animation:sube 1.1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
-.f{{animation:entra 1s {EASE} .7s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
-.s{{animation:sello .7s {EASE} 1.1s both}}@keyframes sello{{from{{opacity:0;transform:scale(1.35)}}}}
-.t{{animation:titila 5s ease-in-out infinite}}@keyframes titila{{50%{{transform:scale(.3) rotate(45deg)}}}}
-.g{{animation:gira 14s ease-in-out infinite}}@keyframes gira{{50%{{transform:rotate(45deg) scale(.86)}}}}"""
-cielo = [(0,0,190,V,"g"),(1280,560,220,V,"g"),(1280,60,120,B,"g"),(0,500,120,B,"g"),
-         (72,262,44,V,"t"),(1208,290,46,V,"t"),(108,352,16,B,"t"),(1172,200,15,B,"t"),(300,44,18,B,"t"),(640,36,11,V,"t"),(1010,46,24,V,"t"),(250,522,20,V,"t"),(690,524,13,B,"t"),(950,522,16,V,"t")]
-cuerpo = "".join(estrella(x, y, r, c, f'class="{k}" style="animation-delay:-{i*1.3:.1f}s"') for i, (x, y, r, c, k) in enumerate(cielo))
-y2 = 92; ha = A * 357 / 1416; y3 = y2 + ha + 36
+.f{{animation:entra 1s {EASE} .6s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
+.k{{animation:cinta 1s {EASE} .3s both}}@keyframes cinta{{from{{transform:translateX(-100%)}}}}
+.g{{animation:gira 16s ease-in-out infinite}}@keyframes gira{{50%{{transform:rotate(30deg) scale(.92)}}}}"""
+cuerpo = "".join(estrella(x, y, r, V, f'class="g" style="animation-delay:-{i*4}s"') for i, (x, y, r) in enumerate([(20, 70, 250), (1262, 330, 300), (640, -10, 150)]))
+y2 = 84; ha = A * 357 / 1416
 cuerpo += f'<clipPath id="w"><rect x="{X0-4}" y="{y2-6}" width="{A+8}" height="{ha+12:.0f}"/></clipPath><g clip-path="url(#w)">' + agl(X0, y2, A, 'class="l" style="animation-delay:.{i}5s"') + "</g>"
-sl = ancho("SAY LESS", 52, ANCHA) + 60
-cuerpo += f'<g class="s"><rect x="{X1-sl:.0f}" y="{y3:.0f}" width="{sl:.0f}" height="92" fill="{B}"/>{texto("SAY LESS", X1-sl/2, round(y3+65), 52, N, "c", f=ANCHA)}</g>'
-cuerpo += texto("Obsessed now. Proven later.", X0, round(y3+40), 40, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X0, round(y3+86), 30, B, "i", 'class="f"')
-guardar("portada.svg", 1280, 560, "AGL. Obsessed now. Proven later. Founder and CEO of REBRANND. Say less.", css, cuerpo)
+y3 = round(y2 + ha + 74)
+cuerpo += texto("Perfect is my first draft.", X0, y3, 42, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X1, y3, 28, B, "f", 'class="f"')
+lema = "SAY LESS. DO MORE."; t = A / ancho(lema, 1, ANCHA)
+cuerpo += f'<rect class="k" x="0" y="{y3+44}" width="{W0}" height="{H0-y3-44}" fill="{V}"/>' + texto(lema, X0, round((y3 + 44 + H0) / 2 + t * .35), t, B, "i", 'class="f" style="animation-delay:.9s"', ANCHA)
+guardar("portada.svg", W0, H0, "AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less. Do more.", css, cuerpo)
 
 # ---------- Tarjetas ----------
 W, H = 640, 420
@@ -93,7 +91,7 @@ def cinta(nombre, cosas, fondo, color, sentido):
     guardar(nombre, 1280, 100, "Tools: " + ", ".join(cosas), f".x{{animation:x 40s linear infinite}}@keyframes x{{from{{transform:translateX({a})}}to{{transform:translateX({b})}}}}",
         f'<rect width="1280" height="100" fill="{fondo}"/><g class="x">{c}<g transform="translate({x:.0f} 0)">{c}</g></g>')
 cinta("tools-create.svg", ["Illustrator", "Photoshop", "After Effects", "Premiere Pro", "Higgsfield", "Figma", "Canva", "Remotion"], V, B, True)
-cinta("tools-build.svg", ["Claude Code", "TypeScript", "Python", "Astro", "Electron", "Supabase", "Netlify", "Google Workspace"], B, N, False)
+cinta("tools-build.svg", ["Claude Code", "TypeScript", "Python", "Astro", "Electron", "Supabase", "Netlify", "Google Workspace"], N, B, False)
 
 # ---------- Botones ----------
 for n, t, c in [("b-book", "Book a call", V), ("b-web", "rebrannd.com", N), ("b-behance", "Behance", N), ("b-linkedin", "LinkedIn", N)]:

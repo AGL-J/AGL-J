@@ -1,5 +1,5 @@
-"""Calendario de días trabajados: cada día es una estrella y otra se las va comiendo.
-dias.json guarda commits por día. Aquí se le suma lo que GitHub muestre en público (nunca baja un día ya guardado)."""
+"""Calendario de días trabajados: solo estrellas, más grandes si hubo más trabajo.
+dias.json guarda commits o mensajes con Claude por día (dias_claude.py). Aquí se le suma lo que GitHub muestre en público (nunca baja un día ya guardado)."""
 import json, os, urllib.request
 from datetime import date, timedelta
 from pathlib import Path
@@ -15,42 +15,21 @@ if clave := os.environ.get("GITHUB_TOKEN"):
         dias[d["date"]] = max(dias.get(d["date"], 0), d["contributionCount"])
     ARCHIVO.write_text(json.dumps(dict(sorted(dias.items())), indent=0) + "\n")
 
-PASO, X, Y, COLS = 45, 78, 146, 26
+X, Y, PX, PY, COLS = 150, 176, 62, 50, 18
 hoy = date.fromisoformat(os.environ.get("HOY", date.today().isoformat()))
 inicio = hoy - timedelta(days=(hoy.weekday() + 1) % 7 + 7 * (COLS - 1))   # domingo con el que abre la primera semana
-def nivel(n): return 0 if not n else 1 if n < 4 else 2 if n < 12 else 3 if n < 30 else 4
-celdas = {((d := inicio + timedelta(days=i)) - inicio).days: nivel(dias.get(d.isoformat(), 0)) for i in range((hoy - inicio).days + 1)}
-activos = {(i // 7, i % 7): n for i, n in celdas.items() if n}
+def radio(n): return 7 if not n else 15 if n < 5 else 20 if n < 12 else 25 if n < 25 else 31
 
-# Ruta: recorre entera cada semana con trabajo y pasa de largo por las vacías
-ruta, fila, llega, largo = [(-3, 3)], 3, {}, 0
-def ir(c, f):
-    global largo
-    c0, f0 = ruta[-1]; largo += abs(c - c0) + abs(f - f0); ruta.append((c, f)); marcas.append(largo)
-marcas = [0]
-for c in range(COLS):
-    ir(c, fila)
-    if any(a == c for a, _ in activos):
-        for meta in ((0, 6) if fila < 3 else (6, 0)):   # al borde cercano y luego al otro
-            d0, f0 = largo, fila
-            ir(c, meta)
-            for f in range(min(f0, meta), max(f0, meta) + 1): llega.setdefault((c, f), d0 + abs(f - f0))
-            fila = meta
-ir(COLS + 6, fila)
-assert set(activos) <= set(llega), "la estrella debe pasar por todos los días trabajados"
-
-T = round(largo * .12, 1)
-pasos = "".join(f"{m/largo*100:.2f}%{{transform:translate({X+c*PASO}px,{Y+f*PASO}px)}}" for (c, f), m in zip(ruta, marcas))
-css = (f".h{{animation:h {T}s linear infinite}}@keyframes h{{{pasos}}}.d{{animation:d {T}s linear infinite}}"
-       "@keyframes d{0%{transform:scale(1)}1.2%,50%{transform:scale(0)}54%,100%{transform:scale(1)}}")
-cuerpo = "".join(f'<circle cx="{X+i//7*PASO}" cy="{Y+i%7*PASO}" r="4" fill="{V}"/>' for i, n in celdas.items() if not n)
-for (c, f), n in activos.items():
-    cuerpo += estrella(X + c*PASO, Y + f*PASO, [0, 13, 19, 25, 31][n], B, f'class="d" style="animation-delay:{llega[c, f]/largo*T - T:.2f}s"')
-for k, r in reversed(list(enumerate([52, 36, 29, 22, 16]))):
-    borde = f' stroke="{B}" stroke-width="20" paint-order="stroke"' if k == 0 else ""
-    # sin animación (reducir movimiento) la estrella queda fuera del marco
-    cuerpo += f'<g class="h" transform="translate(-90 -90)" style="transform-box:view-box;transform-origin:0 0;animation-delay:{k*.2 - T:.2f}s"><g transform="scale({r/243:.4f})"{borde}><path fill="{V}" d="{ESTRELLA}"/></g></g>'
-total = len(activos)
-cuerpo += texto(f"{total} DAYS BUILDING", 57, 74, 38, f=ANCHA) + texto("Last 6 months", 1223, 74, 28, ancla="f")
-guardar("calendar.svg", 1280, 468, f"{total} days worked in the last 6 months", css, cuerpo)
-print(total, "días ·", T, "s por vuelta")
+css = (f".e{{animation:e .9s {EASE} both}}@keyframes e{{from{{opacity:0;transform:scale(0) rotate(-90deg)}}}}"
+       ".b{animation:b 4s ease-in-out infinite}@keyframes b{50%{transform:scale(.72)}}")
+cuerpo, total, mes = "", 0, None
+for i in range((hoy - inicio).days + 1):
+    d = inicio + timedelta(days=i); n = dias.get(d.isoformat(), 0); c, f = divmod(i, 7); total += bool(n)
+    if f == 0 and d.month != mes and c < COLS - 1 and (d + timedelta(days=7)).month == d.month:   # sin dos meses pegados
+        mes = d.month; cuerpo += texto(d.strftime("%b"), X + c*PX, 128, 26, ancla="c")
+    s = estrella(X + c*PX, Y + f*PY, radio(n), B if n else V, f'class="e" style="animation-delay:{c*.06 + f*.02:.2f}s"')
+    cuerpo += f'<g class="b">{s}</g>' if d == hoy else s
+for f, t in ((1, "Mon"), (3, "Wed"), (5, "Fri")): cuerpo += texto(t, 57, Y + f*PY + 9, 26)
+cuerpo += texto(f"{total} DAYS BUILDING", 57, 74, 38, f=ANCHA) + texto("Last 4 months", 1223, 74, 28, ancla="f")
+guardar("calendar.svg", 1280, 524, f"{total} days worked in the last 4 months", css, cuerpo)
+print(total, "días")
