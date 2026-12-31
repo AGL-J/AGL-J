@@ -27,7 +27,7 @@ css = f""".l{{animation:sube 1s {EASE} both}}@keyframes sube{{from{{transform:tr
 .f{{animation:entra .9s {EASE} .6s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
 .q{{animation:q .48s step-end infinite}}@keyframes q{{0%{{opacity:1}}33.4%,100%{{opacity:0}}}}
 .r1{{animation:crece 1.8s {EASE} both}}.r2{{animation:mece 9s ease-in-out infinite}}@keyframes crece{{from{{transform:translateX(-100%)}}}}@keyframes mece{{0%,100%{{transform:scale(1.02)}}50%{{transform:scale(1.02) translate(6px,-4px)}}}}"""
-delante = [(-20, 352), (470, 668), (882, 1300)]   # tramos por encima de las letras; cada corte cae en un hueco rojo
+delante = [(-20, 352), (470, 650), (882, 1300)]   # tramos por encima de las letras; cada corte cae en un hueco rojo
 cuerpo = f'<rect width="{W0}" height="{H0}" fill="{ROJO}"/><g>{grabado("a", atras)}</g>'
 cuerpo += f'<defs><g id="v">{grabado("v", frente)}</g><clipPath id="d">' + "".join(f'<rect x="{a}" y="0" width="{b-a}" height="{H0}"/>' for a, b in delante) + "</clipPath></defs>"
 cuerpo += '<g class="r1"><g class="r2"><use href="#v"/></g></g>'
