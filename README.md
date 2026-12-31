@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/portada.svg" width="100%" alt="Julian, AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less.">
+  <img src="assets/portada.svg" width="100%" alt="AGL. Obsessed now. Proven later. Founder and CEO of REBRANND. Say less.">
 </p>
 
 <p align="center">
@@ -9,13 +9,13 @@
   <a href="https://www.linkedin.com/in/julian-aguilar-826b8b26a/"><img src="assets/b-linkedin.svg" height="40" alt="LinkedIn"></a>
 </p>
 
-## Good enough and I never met.
+## Good enough was never the plan.
 
 I'm **Julian Aguilar**, founder and CEO of [REBRANND](https://rebrannd.com). Online, just **AGL**.
 
-Obsessed by nature, perfectionist by choice. I build brands, websites and AI systems, and I tear them down until there is nothing left to argue about. Ambition got me started. Obsession is why I win.
+Obsessed by nature, perfectionist by choice. I build brands, websites and AI systems, and I tear them down until there is nothing left to argue about. Ambition got me started. Obsession is why I'll win.
 
-## The work. Judge it.
+## Proof in progress.
 
 <p align="center">
   <a href="https://rebrannd.com"><img src="assets/rebrannd.svg" width="49%" alt="REBRANND: brand architecture, webs, branding"></a>
@@ -105,6 +105,12 @@ He lives at the top of my screen. I talk, he answers out loud, drives the comput
 | **Status** | First version running · private code |
 
 </details>
+
+## Every day counts
+
+<img src="assets/calendar.svg" width="100%" alt="Calendar of the days I worked in the last 6 months. Each star is a day, and a bigger star means more work.">
+
+<sub>Each star is a day I worked. The bigger the star, the more got done. Private work included.</sub>
 
 ## The arsenal
 

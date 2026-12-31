@@ -1,73 +1,33 @@
-"""Dibuja las piezas animadas del perfil. Uso: python generar.py <carpeta con las fuentes de marca>
-Todo texto se convierte en trazo: GitHub no carga fuentes dentro de un SVG."""
+"""Dibuja las piezas del perfil. Uso: python generar.py <carpeta con agl-texto.svg y rebrannd-wordmark.svg>"""
 import re, sys
 from pathlib import Path
-from fontTools.ttLib import TTFont
-from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.svgPathPen import SVGPathPen
-from fontTools.varLib.instancer import instantiateVariableFont
+from base import *
 
-F = Path(sys.argv[1]); OUT = Path(__file__).parent / "assets"; OUT.mkdir(exist_ok=True)
-def letra(f): return f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm
-CAL = letra(TTFont(F / "cal-sans.woff2"))   # lo que se lee
-ANCHA = letra(instantiateVariableFont(TTFont(F / "anybody.woff2"), {"wdth": 140}))   # lo que se grita; acompaña al logotipo AGL
-N, B, V = "#000", "#fff", "#5b1117"   # negro, blanco y vino del ojo de AGL
-EASE = "cubic-bezier(.22,1,.36,1)"
-# La estrella de los ojos de AGL
-ESTRELLA = ("M-13-232Q-10-243 0-243Q10-243 13-232L39-83Q44-58 60-52L166-16Q175-12 175 0Q175 12 166 16L60 52Q44 58 39 83"
-            "L13 232Q10 243 0 243Q-10 243-13 232L-39 83Q-44 58-60 52L-166 16Q-175 12-175 0Q-175-12-166-16L-60-52Q-44-58-39-83Z")
-
-def ancho(t, s, f=CAL): return sum(f[0][f[1][ord(c)]].width for c in t) * s / f[2]
-
-def texto(t, x, y, s, color=B, ancla="i", extra="", f=CAL, letras=""):
-    gl, cm, upm = f; e = s / upm; x -= {"i": 0, "c": .5, "f": 1}[ancla] * ancho(t, s, f); d = []
-    for i, c in enumerate(t):
-        g = gl[cm[ord(c)]]; p = SVGPathPen(gl, ntos=lambda n: str(round(n))); g.draw(p)
-        if p.getCommands(): d.append(f'<g transform="translate({round(x/e)} 0)"><path {letras.format(i=i)} d="{p.getCommands()}"/></g>')
-        x += g.width * e
-    return f'<g {extra}><g transform="translate(0 {y}) scale({e:.5f} {-e:.5f})" fill="{color}">{"".join(d)}</g></g>'
-
-def estrella(x, y, r, color=B, extra=""):
-    return f'<g transform="translate({x} {y}) scale({r/243:.4f})"><path {extra} fill="{color}" d="{ESTRELLA}"/></g>'
-
-def guardar(nombre, w, h, titulo, css, cuerpo):
-    base = "[class]{transform-box:fill-box;transform-origin:center}@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="{titulo}"><title>{titulo}</title>'
-           f'<style>{css}{base}</style><clipPath id="m"><rect width="{w}" height="{h}" rx="14"/></clipPath>'
-           f'<g clip-path="url(#m)"><rect width="{w}" height="{h}" fill="{N}"/>{cuerpo}</g></svg>')
-    (OUT / nombre).write_text(svg, encoding="utf8"); print(nombre, len(svg) // 1024, "KB")
+L = Path(sys.argv[1])
 
 # Logotipos originales, sin redibujar
-AGL = re.findall(r'<path d="([^"]+)"', (F / "agl-texto.svg").read_text(encoding="utf8"))
+AGL = re.findall(r'<path d="([^"]+)"', (L / "agl-texto.svg").read_text(encoding="utf8"))
 def agl(x, y, w, extra=""):
     p = "".join(f'<path {extra.format(i=i)} d="{d}"/>' for i, d in enumerate(AGL))
     return f'<g fill="{B}" transform="translate({x} {y}) scale({w/1416:.4f}) translate(-11580.06 -3436.8)">{p}</g>'
-RB = re.sub(r"^.*?<svg", "<svg", (F / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
+RB = re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
 
-# ---------- Portada: JULIAN y AGL a un mismo ancho; las estrellas de los ojos viven en los bordes ----------
+# ---------- Portada: solo AGL; las estrellas de los ojos viven en los bordes ----------
 X0, X1 = 150, 1130; A = X1 - X0
 css = f""".l{{animation:sube 1.1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
-.j{{animation:baja 1.1s {EASE} both}}@keyframes baja{{from{{transform:translateY(-105%)}}}}
 .f{{animation:entra 1s {EASE} .7s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
 .s{{animation:sello .7s {EASE} 1.1s both}}@keyframes sello{{from{{opacity:0;transform:scale(1.35)}}}}
 .t{{animation:titila 5s ease-in-out infinite}}@keyframes titila{{50%{{transform:scale(.3) rotate(45deg)}}}}
 .g{{animation:gira 14s ease-in-out infinite}}@keyframes gira{{50%{{transform:rotate(45deg) scale(.86)}}}}"""
-cielo = [(0,0,200,V,"g"),(1280,720,240,V,"g"),(1280,120,120,B,"g"),(0,610,120,B,"g"),
-         (72,300,44,V,"t"),(1210,392,50,V,"t"),(104,420,17,B,"t"),(1178,262,16,B,"t"),(300,42,18,B,"t"),(640,34,11,V,"t"),(1010,44,24,V,"t"),(250,686,22,V,"t"),(700,690,13,B,"t"),(960,688,17,V,"t")]
+cielo = [(0,0,190,V,"g"),(1280,560,220,V,"g"),(1280,60,120,B,"g"),(0,500,120,B,"g"),
+         (72,262,44,V,"t"),(1208,290,46,V,"t"),(108,352,16,B,"t"),(1172,200,15,B,"t"),(300,44,18,B,"t"),(640,36,11,V,"t"),(1010,46,24,V,"t"),(250,522,20,V,"t"),(690,524,13,B,"t"),(950,522,16,V,"t")]
 cuerpo = "".join(estrella(x, y, r, c, f'class="{k}" style="animation-delay:-{i*1.3:.1f}s"') for i, (x, y, r, c, k) in enumerate(cielo))
-gl, cm, upm = ANCHA
-def caja(c):
-    p = BoundsPen(gl); gl[cm[ord(c)]].draw(p); return p.bounds
-izq = caja("J")[0]; der = gl[cm[ord("N")]].width - caja("N")[2]
-s = A / (ancho("JULIAN", 1, ANCHA) - (izq + der) / upm); alto = caja("I")[3] / upm * s
-y1 = 82 + alto; y2 = y1 + 28; ha = A * 357 / 1416; y3 = y2 + ha + 32
-cuerpo += f'<clipPath id="u"><rect x="{X0-4}" y="76" width="{A+8}" height="{alto+12:.0f}"/></clipPath><g clip-path="url(#u)">' + texto("JULIAN", X0 - izq/upm*s, round(y1), s, B, f=ANCHA, letras='class="l" style="animation-delay:{i}0ms"') + "</g>"
-cuerpo += f'<clipPath id="w"><rect x="{X0-4}" y="{y2-6:.0f}" width="{A+8}" height="{ha+12:.0f}"/></clipPath><g clip-path="url(#w)">' + agl(X0, round(y2), A, 'class="l" style="animation-delay:.{i}5s"') + "</g>"
+y2 = 92; ha = A * 357 / 1416; y3 = y2 + ha + 36
+cuerpo += f'<clipPath id="w"><rect x="{X0-4}" y="{y2-6}" width="{A+8}" height="{ha+12:.0f}"/></clipPath><g clip-path="url(#w)">' + agl(X0, y2, A, 'class="l" style="animation-delay:.{i}5s"') + "</g>"
 sl = ancho("SAY LESS", 52, ANCHA) + 60
 cuerpo += f'<g class="s"><rect x="{X1-sl:.0f}" y="{y3:.0f}" width="{sl:.0f}" height="92" fill="{B}"/>{texto("SAY LESS", X1-sl/2, round(y3+65), 52, N, "c", f=ANCHA)}</g>'
-cuerpo += texto("Perfect is my first draft.", X0, round(y3+40), 43, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X0, round(y3+86), 30, B, "i", 'class="f"')
-print("alto util", y3 + 92)
-guardar("portada.svg", 1280, 720, "Julian, AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less.", css, cuerpo)
+cuerpo += texto("Obsessed now. Proven later.", X0, round(y3+40), 40, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X0, round(y3+86), 30, B, "i", 'class="f"')
+guardar("portada.svg", 1280, 560, "AGL. Obsessed now. Proven later. Founder and CEO of REBRANND. Say less.", css, cuerpo)
 
 # ---------- Tarjetas ----------
 W, H = 640, 420
