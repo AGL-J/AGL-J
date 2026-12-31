@@ -110,7 +110,7 @@ He lives at the top of my screen. I talk, he answers out loud, drives the comput
 
 <img src="assets/calendar.svg" width="100%" alt="Calendar of the days I worked in the last 4 months. Each star is a day, and a bigger star means more work.">
 
-<sub>Each star is a day I worked. The bigger the star, the more got done. Commits and Claude sessions, private work included.</sub>
+<sub>Each star is a day I worked. The bigger the star, the more got done. White ones are the heaviest days. Commits and Claude sessions, private work included.</sub>
 
 ## The arsenal
 

@@ -1,5 +1,6 @@
 """Letra, estrella y marco que comparten las piezas del perfil.
 Todo texto se convierte en trazo: GitHub no carga fuentes dentro de un SVG."""
+import base64
 from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.pens.boundsPen import BoundsPen
@@ -11,6 +12,7 @@ def letra(f): return f.getGlyphSet(), f.getBestCmap(), f["head"].unitsPerEm
 CAL = letra(TTFont(F / "cal-sans.woff2"))   # lo que se lee
 ANCHA = letra(instantiateVariableFont(TTFont(F / "anybody.woff2"), {"wdth": 140}))   # lo que se grita; acompaña al logotipo AGL
 N, B, V = "#000", "#fff", "#5b1117"   # negro, blanco y vino del ojo de AGL
+ROJO = "#ee0a12"
 EASE = "cubic-bezier(.22,1,.36,1)"
 # La estrella de los ojos de AGL
 ESTRELLA = ("M-13-232Q-10-243 0-243Q10-243 13-232L39-83Q44-58 60-52L166-16Q175-12 175 0Q175 12 166 16L60 52Q44 58 39 83"
@@ -35,3 +37,8 @@ def guardar(nombre, w, h, titulo, css, cuerpo):
            f'<style>{css}{base}</style><clipPath id="m"><rect width="{w}" height="{h}" rx="14"/></clipPath>'
            f'<g clip-path="url(#m)"><rect width="{w}" height="{h}" fill="{N}"/>{cuerpo}</g></svg>')
     (OUT / nombre).write_text(svg, encoding="utf8"); print(nombre, len(svg) // 1024, "KB")
+
+# Dibujos con grano de espinas.py: tres cuadros que se turnan para que vibre como impreso
+VIBRA = ".q{animation:q .48s step-end infinite}@keyframes q{0%{opacity:1}33.4%,100%{opacity:0}}"
+def grabado(cuadros, w, h):
+    return "".join(f'<image class="q" style="animation-delay:-{i*.16:.2f}s" {"" if i == 0 else 'opacity="0"'} width="{w}" height="{h}" href="data:image/png;base64,{base64.b64encode(c).decode()}"/>' for i, c in enumerate(cuadros))

@@ -3,8 +3,7 @@ import io
 import numpy as np
 from PIL import Image
 
-W, H, E = 1280, 640, 1.25   # tamaño del dibujo y escala de los píxeles
-PW, PH = int(W*E), int(H*E)
+W, E = 1280, 1.25   # ancho del dibujo y escala de los píxeles
 
 def curva(p, n):
     """Catmull-Rom por todos los puntos."""
@@ -19,7 +18,7 @@ def gaussian_filter(m, s):
     return m
 
 def bola(z, x, y, r):
-    x, y, r = x*E, y*E, r*E
+    PH, PW = z.shape; x, y, r = x*E, y*E, r*E
     x0, x1, y0, y1 = int(max(x-r-1, 0)), int(min(x+r+2, PW)), int(max(y-r-1, 0)), int(min(y+r+2, PH))
     if x0 >= x1 or y0 >= y1 or r <= .3: return
     yy, xx = np.ogrid[y0:y1, x0:x1]; d = r*r - (xx-x)**2 - (yy-y)**2
@@ -46,7 +45,7 @@ def grano(z, az, borde):
     suave = gaussian_filter(z, 1.2); gy, gx = np.gradient(suave); n = np.sqrt(gx**2 + gy**2 + 1)
     luz = np.clip((gy*.86 + gx*.3)/n*.95 + .16, 0, 1)   # gy>0: cara que mira hacia arriba
     m = (z > 0).astype(float); alfa = m*(1-borde) + gaussian_filter(m, 7*E)*borde
-    ruido = az.random((2, PH, PW))
+    ruido = az.random((2, *z.shape))
     return alfa > (ruido[0]*.9 + .05), luz**.9 > ruido[1]*.96 + .02
 
 def png(visible, blanco):
@@ -54,9 +53,9 @@ def png(visible, blanco):
     im = Image.fromarray(idx, "P"); im.putpalette([0, 0, 0, 0, 0, 0, 255, 255, 255]); b = io.BytesIO()
     im.save(b, "PNG", transparency=0, bits=2, optimize=True); return b.getvalue()
 
-def capas(ramas, desenfoque, cuadros=3, semilla=7, noche=None):
+def capas(ramas, desenfoque, cuadros=3, semilla=7, noche=None, alto=640):
     """Un juego de cuadros con el mismo dibujo y distinto grano, para que vibre como impreso."""
-    az = np.random.default_rng(semilla); z = np.zeros((PH, PW))
+    az = np.random.default_rng(semilla); PH, PW = int(alto*E), int(W*E); z = np.zeros((PH, PW))
     for r in ramas: rama(z, r, az)
     yy, xx = np.mgrid[0:PH, 0:PW]; borde = np.clip(desenfoque(xx/E, yy/E), 0, 1)
     r = []

@@ -1,5 +1,5 @@
 """Dibuja las piezas del perfil. Uso: python generar.py <carpeta con agl-texto.svg y rebrannd-wordmark.svg>"""
-import base64, re, sys
+import re, sys
 from pathlib import Path
 import numpy as np
 import espinas
@@ -15,21 +15,18 @@ def agl(x, y, w, extra=""):
 RB = re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
 
 # ---------- Portada: cartel rojo; una enredadera de espinas con grano se teje por delante y por detrás de AGL ----------
-ROJO = "#ee0a12"
 X0, X1 = 100, 1180; A = X1 - X0; W0, H0 = 1280, 640
 y2 = 116; ha = A * 357 / 1416
-def grabado(clase, cuadros):
-    return "".join(f'<image class="q" style="animation-delay:-{i*.16:.2f}s" {"" if i == 0 else "opacity=\"0\""} width="{W0}" height="{H0}" href="data:image/png;base64,{base64.b64encode(c).decode()}"/>' for i, c in enumerate(cuadros))
 atras = espinas.capas([[(-40,190,22),(110,62,26),(330,34,17),(560,92,19),(800,36,18),(1010,64,22),(1320,-30,28)]], lambda x, y: .8 + 0*x, 3, 3, (385, 520))
 frente = espinas.capas([[(-60,500,36),(90,440,28),(230,330,17),(400,285,12),(560,345,13),(700,300,12),(850,205,13),(1000,215,16),(1150,330,26),(1340,350,38)],
                         [(1150,330,20),(1200,470,24),(1290,610,34)]], lambda x, y: np.clip((abs(x-640)-400)/260, 0, 1)*.9, 3, 11)
 css = f""".l{{animation:sube 1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
 .f{{animation:entra .9s {EASE} .6s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
-.q{{animation:q .48s step-end infinite}}@keyframes q{{0%{{opacity:1}}33.4%,100%{{opacity:0}}}}
+{VIBRA}
 .r1{{animation:crece 1.8s {EASE} both}}.r2{{animation:mece 9s ease-in-out infinite}}@keyframes crece{{from{{transform:translateX(-100%)}}}}@keyframes mece{{0%,100%{{transform:scale(1.02)}}50%{{transform:scale(1.02) translate(6px,-4px)}}}}"""
 delante = [(-20, 352), (470, 650), (882, 1300)]   # tramos por encima de las letras; cada corte cae en un hueco rojo
-cuerpo = f'<rect width="{W0}" height="{H0}" fill="{ROJO}"/><g>{grabado("a", atras)}</g>'
-cuerpo += f'<defs><g id="v">{grabado("v", frente)}</g><clipPath id="d">' + "".join(f'<rect x="{a}" y="0" width="{b-a}" height="{H0}"/>' for a, b in delante) + "</clipPath></defs>"
+cuerpo = f'<rect width="{W0}" height="{H0}" fill="{ROJO}"/><g>{grabado(atras, W0, H0)}</g>'
+cuerpo += f'<defs><g id="v">{grabado(frente, W0, H0)}</g><clipPath id="d">' + "".join(f'<rect x="{a}" y="0" width="{b-a}" height="{H0}"/>' for a, b in delante) + "</clipPath></defs>"
 cuerpo += '<g class="r1"><g class="r2"><use href="#v"/></g></g>'
 cuerpo += f'<clipPath id="w"><rect x="{X0-4}" y="{y2-6}" width="{A+8}" height="{ha+12:.0f}"/></clipPath><g clip-path="url(#w)">' + agl(X0, y2, A, 'class="l" style="animation-delay:.{i}5s"') + "</g>"
 cuerpo += '<g clip-path="url(#d)"><g class="r1"><g class="r2"><use href="#v"/></g></g></g>'
