@@ -1,112 +1,112 @@
 <p align="center">
-  <img src="assets/portada.svg" width="100%" alt="AGL. Obsesionado con construir. Nunca satisfecho. Say less.">
+  <img src="assets/portada.svg" width="100%" alt="Julian, AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less.">
 </p>
 
 <p align="center">
-  <a href="https://rebrannd.com/reservar"><img src="assets/b-reservar.svg" height="40" alt="Agenda conmigo"></a>
+  <a href="https://rebrannd.com/reservar"><img src="assets/b-book.svg" height="40" alt="Book a call"></a>
   <a href="https://rebrannd.com"><img src="assets/b-web.svg" height="40" alt="rebrannd.com"></a>
   <a href="https://www.behance.net/gallery/260527373/REBRANND-Identidad-y-web"><img src="assets/b-behance.svg" height="40" alt="Behance"></a>
   <a href="https://www.linkedin.com/in/julian-aguilar-826b8b26a/"><img src="assets/b-linkedin.svg" height="40" alt="LinkedIn"></a>
 </p>
 
-Soy Julián Aguilar, AGL en internet. Fundé [REBRANND](https://rebrannd.com), donde hacemos marcas, webs y sistemas con inteligencia artificial para negocios. Aquí documento lo que construyo.
+## Good enough and I never met.
 
-<sub>I'm Julián, founder of REBRANND. I build brands, websites, AI systems and a couple of Roblox games.</sub>
+I'm **Julian Aguilar**, founder and CEO of [REBRANND](https://rebrannd.com). Online, just **AGL**.
 
-## Lo que estoy construyendo
+Obsessed by nature, perfectionist by choice. I build brands, websites and AI systems, and I tear them down until there is nothing left to argue about. Ambition got me started. Obsession is why I win.
+
+## The work. Judge it.
 
 <p align="center">
-  <img src="assets/asistente.svg" width="49%" alt="AGL, asistente de voz para el PC">
-  <a href="https://rebrannd.com"><img src="assets/web.svg" width="49%" alt="rebrannd.com: web, planes y reservas"></a>
-  <img src="assets/pardus.svg" width="49%" alt="PARDUS, web 3D de una prenda con dos pieles">
-  <img src="assets/sistemas.svg" width="49%" alt="Sistemas de citas, pedidos y asistente de chat">
-  <img src="assets/randomixxer.svg" width="49%" alt="RANDOMIXXER, arena de Roblox con fusiones">
-  <a href="https://www.behance.net/gallery/260527311/RAWTTH-Marca-de-ropa-y-mascota"><img src="assets/rawtth.svg" width="49%" alt="RAWTTH, marca de ropa propia"></a>
+  <a href="https://rebrannd.com"><img src="assets/rebrannd.svg" width="49%" alt="REBRANND: brand architecture, webs, branding"></a>
+  <img src="assets/agl.svg" width="49%" alt="AGL: the identity behind all of it">
+  <img src="assets/web-engine.svg" width="49%" alt="Web Engine: AI-built sites, from foundations to launch">
+  <img src="assets/content-factory.svg" width="49%" alt="Content Factory: decode a style, own it, multiply it">
+  <img src="assets/systems.svg" width="49%" alt="Systems: bookings, orders and AI chat">
+  <img src="assets/milo.svg" width="49%" alt="Milo: my voice runs this PC">
 </p>
 
-Abre cada panel para ver qué hace y cómo está hecho.
+Open a panel. See how it's made.
 
 <details>
-<summary><b>AGL</b> · asistente de voz para el PC</summary>
+<summary><b>REBRANND</b> · structure that holds, a face nobody forgets</summary>
 <br>
 
-Vive en un panel pequeño arriba de la pantalla. Se le habla con un toque de tecla: responde en voz alta, maneja el computador y lleva el diario de lo que hice con mis agentes de IA.
+My company. We architect the brand first, then everything that stands on it: identity, website and the systems that push the business forward.
 
-| Hecho con | Electron, Claude Agent SDK, Python, Whisper y voz local |
+| Built with | Astro, TypeScript, GSAP, Supabase and Netlify |
 |---|---|
-| **Lo difícil** | El audio se procesa en el PC, y las acciones delicadas siempre piden permiso |
-| **Estado** | Primera versión en uso · código privado |
+| **The hard part** | Heavy motion that stays fluid on a cheap phone |
+| **Status** | [Live](https://rebrannd.com) · private code |
 
 </details>
 
 <details>
-<summary><b>rebrannd.com</b> · web, planes y reservas</summary>
+<summary><b>AGL</b> · my own brand, no client to blame</summary>
 <br>
 
-La web de mi agencia. El cliente arma su plan, ve el precio en vivo y agenda una reunión.
+Two stars for eyes, one white, one wine. My personal identity, built with the same standard I charge for: logo, type, motion and voice.
 
-| Hecho con | Astro, TypeScript, GSAP, Supabase y Netlify |
+| Built with | Illustrator, Python and hand-written SVG |
 |---|---|
-| **Lo difícil** | Mucho movimiento sin perder fluidez en celulares de gama baja |
-| **Estado** | [En línea](https://rebrannd.com) · código privado |
+| **The hard part** | Being my own toughest client |
+| **Status** | In progress · you're looking at it |
 
 </details>
 
 <details>
-<summary><b>PARDUS</b> · una prenda, dos pieles</summary>
+<summary><b>Web Engine</b> · websites with nothing left to chance</summary>
 <br>
 
-Marca conceptual de ropa reversible con una escena 3D que acompaña toda la navegación: la piel se acaricia con el mouse y la prenda se voltea.
+One base that takes a business from an empty domain to a live site: structure, SEO, design and launch. AI does the volume. I set the standard.
 
-| Hecho con | Three.js, GSAP, anime.js y Vite |
+| Built with | Astro, TypeScript, Claude Code and Cloudflare |
 |---|---|
-| **Lo difícil** | Una sola escena WebGL viva entre páginas reales, que también funcionan sin JavaScript |
-| **Estado** | Concepto completo, sin publicar · código privado |
+| **The hard part** | If a page breaks a rule, the build fails. No exceptions |
+| **Status** | Working · private code |
 
 </details>
 
 <details>
-<summary><b>Sistemas</b> · citas, pedidos y asistente de chat</summary>
+<summary><b>Content Factory</b> · one style in, a whole feed out</summary>
 <br>
 
-Tres demostraciones con negocios ficticios, cada una con pantalla para el cliente y panel para el negocio.
+It breaks a reference down to its DNA: rhythm, type, grid, color, hooks. Then it adapts that structure to a brand and turns it into new pieces.
 
-| Hecho con | Node.js sin dependencias, SQLite y Claude como motor opcional del chat |
+| Built with | Higgsfield, After Effects, Premiere Pro, Python and Claude Code |
 |---|---|
-| **Lo difícil** | La base de datos impide la doble reserva, y el servidor calcula precios y existencias |
-| **Estado** | Funcionan, con pruebas automáticas · código privado |
+| **The hard part** | Every piece different, all of them recognizable |
+| **Status** | In development · private code |
 
 </details>
 
 <details>
-<summary><b>RANDOMIXXER</b> · arena de Roblox</summary>
+<summary><b>Systems</b> · the business runs while the owner sleeps</summary>
 <br>
 
-Cada ronda te toca algo absurdo. Lo mezclas con otra cosa y lo rompes todo.
+Bookings, orders and an AI assistant that answers customers. Each one has a screen for the client and a panel for the owner.
 
-| Hecho con | Luau, Rojo, Selene y StyLua |
+| Built with | Node.js, SQLite and Claude |
 |---|---|
-| **Lo difícil** | Siete elementos, 20 ataques y fusiones que salen de reglas, no de casos escritos a mano |
-| **Estado** | Núcleo escrito, falta la primera prueba con jugadores · código privado |
+| **The hard part** | Double bookings are impossible: the database itself refuses them |
+| **Status** | Three working demos, with automated tests · private code |
 
 </details>
 
 <details>
-<summary><b>RAWTTH</b> · marca de ropa propia</summary>
+<summary><b>Milo</b> · an assistant that takes orders</summary>
 <br>
 
-Lujo crudo por lanzamientos. Nombre, identidad y mascota desde cero, con cada decisión documentada.
+He lives at the top of my screen. I talk, he answers out loud, drives the computer and keeps the record of everything my AI agents did that day.
 
-| Hecho con | Estrategia, Illustrator y Shopify |
+| Built with | Electron, Claude Agent SDK, Python and Whisper |
 |---|---|
-| **Estado** | Identidad lista, tienda en camino · [ver en Behance](https://www.behance.net/gallery/260527311/RAWTTH-Marca-de-ropa-y-mascota) |
+| **The hard part** | Audio never leaves the PC, and nothing delicate happens without my yes |
+| **Status** | First version running · private code |
 
 </details>
 
-## Con qué trabajo
+## The arsenal
 
-<img src="assets/herramientas.svg" width="100%" alt="JavaScript, TypeScript, Python, Astro, Three.js, Electron, Remotion, Luau, Supabase y Claude Code">
-
-## ¿Tienes un negocio y una idea?
-
-Cuéntamela en 30 minutos: **[rebrannd.com/reservar](https://rebrannd.com/reservar)**
+<img src="assets/tools-create.svg" width="100%" alt="Illustrator, Photoshop, After Effects, Premiere Pro, Higgsfield, Figma, Canva and Remotion">
+<img src="assets/tools-build.svg" width="100%" alt="Claude Code, TypeScript, Python, Astro, Electron, Supabase, Netlify and Google Workspace">
