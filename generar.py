@@ -1,6 +1,8 @@
 """Dibuja las piezas del perfil. Uso: python generar.py <carpeta con agl-texto.svg y rebrannd-wordmark.svg>"""
-import re, sys
+import base64, re, sys
 from pathlib import Path
+import numpy as np
+import espinas
 from base import *
 
 L = Path(sys.argv[1])
@@ -12,20 +14,28 @@ def agl(x, y, w, extra=""):
     return f'<g fill="{B}" transform="translate({x} {y}) scale({w/1416:.4f}) translate(-11580.06 -3436.8)">{p}</g>'
 RB = re.sub(r"^.*?<svg", "<svg", (L / "rebrannd-wordmark.svg").read_text(encoding="utf8"), flags=re.S)
 
-# ---------- Portada: AGL en blanco y todo lo demás en vino. Pocas estrellas y enormes, cortadas por el borde, para que no parezca espacio ----------
-X0, X1 = 150, 1130; A = X1 - X0; W0, H0 = 1280, 640
-css = f""".l{{animation:sube 1.1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
-.f{{animation:entra 1s {EASE} .6s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
-.k{{animation:cinta 1s {EASE} .3s both}}@keyframes cinta{{from{{transform:translateX(-100%)}}}}
-.g{{animation:gira 16s ease-in-out infinite}}@keyframes gira{{50%{{transform:rotate(30deg) scale(.92)}}}}"""
-cuerpo = "".join(estrella(x, y, r, V, f'class="g" style="animation-delay:-{i*4}s"') for i, (x, y, r) in enumerate([(20, 70, 250), (1262, 330, 300), (640, -10, 150)]))
-y2 = 84; ha = A * 357 / 1416
+# ---------- Portada: cartel rojo; una enredadera de espinas con grano se teje por delante y por detrás de AGL ----------
+ROJO = "#ee0a12"
+X0, X1 = 100, 1180; A = X1 - X0; W0, H0 = 1280, 640
+y2 = 116; ha = A * 357 / 1416
+def grabado(clase, cuadros):
+    return "".join(f'<image class="q" style="animation-delay:-{i*.16:.2f}s" {"" if i == 0 else "opacity=\"0\""} width="{W0}" height="{H0}" href="data:image/png;base64,{base64.b64encode(c).decode()}"/>' for i, c in enumerate(cuadros))
+atras = espinas.capas([[(-40,190,22),(110,62,26),(330,34,17),(560,92,19),(800,36,18),(1010,64,22),(1320,-30,28)]], lambda x, y: .8 + 0*x, 3, 3, (385, 520))
+frente = espinas.capas([[(-60,500,36),(90,440,28),(230,330,17),(400,285,12),(560,345,13),(700,300,12),(850,205,13),(1000,215,16),(1150,330,26),(1340,350,38)],
+                        [(1150,330,20),(1200,470,24),(1290,610,34)]], lambda x, y: np.clip((abs(x-640)-400)/260, 0, 1)*.9, 3, 11)
+css = f""".l{{animation:sube 1s {EASE} both}}@keyframes sube{{from{{transform:translateY(105%)}}}}
+.f{{animation:entra .9s {EASE} .6s both}}@keyframes entra{{from{{opacity:0;transform:translateY(20px)}}}}
+.q{{animation:q .48s step-end infinite}}@keyframes q{{0%{{opacity:1}}33.4%,100%{{opacity:0}}}}
+.r1{{animation:crece 1.8s {EASE} both}}.r2{{animation:mece 9s ease-in-out infinite}}@keyframes crece{{from{{transform:translateX(-100%)}}}}@keyframes mece{{0%,100%{{transform:scale(1.02)}}50%{{transform:scale(1.02) translate(6px,-4px)}}}}"""
+delante = [(-20, 352), (470, 668), (882, 1300)]   # tramos por encima de las letras; cada corte cae en un hueco rojo
+cuerpo = f'<rect width="{W0}" height="{H0}" fill="{ROJO}"/><g>{grabado("a", atras)}</g>'
+cuerpo += f'<defs><g id="v">{grabado("v", frente)}</g><clipPath id="d">' + "".join(f'<rect x="{a}" y="0" width="{b-a}" height="{H0}"/>' for a, b in delante) + "</clipPath></defs>"
+cuerpo += '<g class="r1"><g class="r2"><use href="#v"/></g></g>'
 cuerpo += f'<clipPath id="w"><rect x="{X0-4}" y="{y2-6}" width="{A+8}" height="{ha+12:.0f}"/></clipPath><g clip-path="url(#w)">' + agl(X0, y2, A, 'class="l" style="animation-delay:.{i}5s"') + "</g>"
-y3 = round(y2 + ha + 74)
-cuerpo += texto("Perfect is my first draft.", X0, y3, 42, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X1, y3, 28, B, "f", 'class="f"')
+cuerpo += '<g clip-path="url(#d)"><g class="r1"><g class="r2"><use href="#v"/></g></g></g>'
 lema = "SAY LESS. DO MORE."; t = A / ancho(lema, 1, ANCHA)
-cuerpo += f'<rect class="k" x="0" y="{y3+44}" width="{W0}" height="{H0-y3-44}" fill="{V}"/>' + texto(lema, X0, round((y3 + 44 + H0) / 2 + t * .35), t, B, "i", 'class="f" style="animation-delay:.9s"', ANCHA)
-guardar("portada.svg", W0, H0, "AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less. Do more.", css, cuerpo)
+cuerpo += texto(lema, X0, 540, t, B, "i", 'class="f"', ANCHA) + texto("Perfect is my first draft.", X0, 596, 34, B, "i", 'class="f"') + texto("Founder and CEO of REBRANND", X1, 596, 34, B, "f", 'class="f"')
+guardar("portada.svg", W0, H0, "AGL. Say less. Do more. Perfect is my first draft. Founder and CEO of REBRANND.", css, cuerpo)
 
 # ---------- Tarjetas ----------
 W, H = 640, 420

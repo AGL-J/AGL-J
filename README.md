@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/portada.svg" width="100%" alt="AGL. Perfect is my first draft. Founder and CEO of REBRANND. Say less. Do more.">
+  <img src="assets/portada.svg" width="100%" alt="AGL. Say less. Do more. Perfect is my first draft. Founder and CEO of REBRANND.">
 </p>
 
 <p align="center">
