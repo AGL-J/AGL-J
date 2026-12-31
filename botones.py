@@ -15,7 +15,7 @@ BOTONES = [
      "@keyframes o{0%,40%,100%{transform:none}20%{transform:translate(-14px,8px)}50%{transform:scale(.84)}58%{transform:scale(1.04)}64%{transform:none}}", ""),
     ("b-ig-agl", "@AGLFLOW", "Instagram, just me", [("grills", "o")],   # aprieta los dientes y brilla el colmillo
      "@keyframes o{0%,40%,54%,100%{transform:none}44%,50%{transform:scale(1.03,.94)}47%{transform:scale(1.03,.94) translateX(2px)}}.x{animation:x 6.8s ease-in-out infinite}@keyframes x{0%,56%,78%,100%{transform:scale(0) rotate(-45deg)}67%{transform:scale(1)}}",
-     estrella(OX + 30, 34, 30, B, 'class="x"')),
+     estrella(OX + 40, 40, 28, B, 'class="x"')),
     ("b-ig-rebrannd", "@REBRANND.CO", "Instagram, the agency", [("camara", "o")],
      "@keyframes o{0%,49%,62%,100%{transform:none}52%{transform:translate(4px,5px) rotate(2deg)}}.x{animation:x 6s ease-out infinite}@keyframes x{0%,48%,64%,100%{transform:scale(0)}51%{transform:scale(1)}}",
      estrella(OX + 72, 64, 52, B, 'class="x" opacity="1"')),

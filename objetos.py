@@ -103,28 +103,39 @@ def borrador():
         palo = np.maximum(r-.13, abs(x-.35)-.75)*.85
         return une(hoja(p, .3, -.16, -.35), hoja(p, .08, -.05, -.17), hoja(p, -.14, .05, 0), (palo, np.where(x > .92, .95, np.where(x > .78, .25, .6))), (cono((x, y, z), -.78, -.4, .006, .135), np.where(x < -.64, .02, 1.)))
     return foto(s, 80, 2, 0, 5)
+def curva(v, n=4):
+    """Cierra los puntos en una curva suave (Catmull-Rom)."""
+    v = np.array(v, float); a, b, c, d = np.roll(v, 1, 0), v, np.roll(v, -1, 0), np.roll(v, -2, 0)
+    return np.concatenate([[(2*b[i] + (c[i]-a[i])*t + (2*a[i]-5*b[i]+4*c[i]-d[i])*t*t + (3*b[i]-a[i]-3*c[i]+d[i])*t**3)/2 for t in np.arange(n)/n] for i in range(len(v))])
+ARRIBA = [[(116,-4),(116,25),(120,40),(126,44),(131,32),(131,5),(128,-9),(120,-10)],
+          [(53,-7),(53,30),(57,50),(66,61),(76,58),(84,44),(86,20),(85,-6),(82,-10),(68,-11),(56,-10)],
+          [(1,-6),(1,50),(8,66),(20,76),(34,74),(45,60),(50,40),(51,15),(50,-5),(47,-10),(26,-11),(4,-10)],
+          [(88,-6),(87,25),(91,50),(99,63),(107,60),(113,42),(114,15),(112,-4),(109,-14),(101,-34),(94,-14),(90,-7)]]   # colmillo
+ABAJO = [[(82,-20),(85,-48),(91,-60),(98,-60),(105,-46),(108,-18),(95,-10)],
+         [(54,-14),(54,-52),(60,-69),(68,-76),(76,-69),(80,-48),(79,-18),(67,-10)],
+         [(27.5,-14),(27.5,-50),(32,-63),(40,-68),(47,-63),(51.5,-48),(51.5,-14),(39,-10)],
+         [(1,-14),(1,-50),(6,-61),(13,-65),(20,-61),(24.5,-49),(25,-14),(13,-10)]]
 def grills():
-    """Boca cerrada: fundas de metal pulido, colmillos en punta montados sobre la fila de abajo."""
-    x, y = _x*1.07, _y*1.07; toca, tono = np.zeros(x.shape, bool), np.zeros(x.shape); az = np.random.default_rng(9)
-    toca |= (abs(x) < 100) & (abs(y) < 12)   # sombra entre las dos filas
-    onda = gaussian_filter(az.random(x.shape), 13); onda = (onda-onda.mean())/onda.std()
-    def funda(cx, w, encia, filo, lado, colmillo=False):
-        nonlocal toca, tono
-        t = (encia - y)/(encia - filo); c = np.clip(t, 0, 1)
-        ancho = np.where(c < .42, .3 + .7*np.sqrt(np.clip(1-(1-c/.42)**2, 0, 1)), 1.)*np.clip(c/.05, 0, 1)**.5   # arco en punta contra la encía
-        ancho = ancho*(np.where(c > .4, np.clip((1-c)/.6, 0, 1)**.72, 1.) if colmillo else np.clip(1-np.clip((c-.86)/.14, 0, 1)**3*.45, 0, 1))
-        u = (x - cx - lado*(c**2*3 if colmillo else 0))/(w*ancho+1e-6); dentro = (abs(u) < 1) & (t > 0) & (t < 1)
-        # metal pulido: cuerpo claro que cae con grano hasta un horizonte negro y corta en seco a blanco en el filo
-        hz = c - (1.12 if colmillo else .84) - .03*onda - .05*u*lado; brillo = np.where((hz < 0) | (encia < filo), np.clip(-hz*2.6 - .05, 0, 1), .95)
-        q = (c - .2)/.42; fino = .34*np.sqrt(np.clip(q*(1-q)*4, 0, 1)); d = u*lado - .3 - .22*np.sin(q*2.6) + .06*onda   # mancha líquida
-        brillo = np.where((d < 0) & (d > -fino), np.minimum(brillo, np.clip(-d/.34, 0, 1)), brillo)
-        brillo = brillo - .9*np.clip((abs(u) - .6)/.4, 0, 1)*(u*lado > 0) - .45*np.clip((abs(u) - .75)/.25, 0, 1)
-        borde = gaussian_filter(dentro.astype(float), 2.6) > .05
-        tono = np.where(dentro, np.clip(brillo, 0, 1), np.where(borde, 0, tono)); toca = toca | borde
-    for cx, w, e, f in [(98, 11, -48, 0), (74, 14, -76, 2), (45, 14, -66, 2), (15, 14.5, -64, 2)]:
-        for l in (-1, 1): funda(l*cx, w, e, f, l)
-    for cx, w, e, f, k in [(114, 9, 48, -14, 0), (64, 17, 66, -2, 0), (24, 23.5, 82, -5, 0), (94, 16, 70, -54, 1)]:
-        for l in (-1, 1): funda(l*cx, w, e, f, l, k)
+    """Boca cerrada: fundas de metal pulido pegadas unas a otras, con el colmillo apenas en punta."""
+    x, y = _x*1.1, _y*1.1 - 1; az = np.random.default_rng(12)
+    ruido = lambda k: (lambda r: (r-r.mean())/r.std())(gaussian_filter(az.random(x.shape), k)); onda = ruido(16)
+    toca = (abs(x) < 106) & (abs(y+11) < 6); tono = np.zeros(x.shape)   # sombra entre las dos filas
+    for fila in (ABAJO, ARRIBA):
+        for puntos in fila:
+            for l in (-1, 1):
+                v = curva([(l*a, b) for a, b in puntos][::l]); d = poligono(x, y, v); dentro = d < 0
+                (x0, y0), (x1, y1) = v.min(0), v.max(0); u = (2*(x-x0)/(x1-x0)-1)*l; q = (y1-y)/(y1-y0)
+                g = 4.5 if puntos is ARRIBA[-1] else 1.4   # el colmillo se despega de los dientes de abajo
+                gota = lambda a, b, c, g: abs(u - c - .18*np.sin(q*5 + x0) - .05*onda) < g*np.sqrt(np.clip((q-a)*(b-q), 0, 1))*2/(b-a)
+                if fila is ARRIBA:   # cielo blanco, panel gris que se va a negro y filo brillante
+                    corte = .47 + .05*onda + .08*u; t = np.where(q < corte, 1.05 - .3*q, .8 - 1.25*(q-corte))
+                    if puntos is ARRIBA[-1]: t = np.where(u < .45, 1.15 - .2*q, t + .3)   # el colmillo queda claro hasta la punta
+                    t = np.where(gota(.5, 1., .5, .24), .02, t); t = np.where(gota(.3, .86, -.45, .13), 1., t)
+                    t = np.where((puntos is not ARRIBA[-1]) & (q > .7) & (d < -1.5) & (d > -4) & (poligono(x, y-3.4, v) > 0), 1., t)
+                else:                # sombra del labio arriba, un reflejo negro que baja y base blanca
+                    t = np.clip(.05 + 2.3*q, 0, 1); t = np.where(gota(.24, .8, .28, .2), .02, t)
+                t = t - .75*np.clip((d + 7)/7, 0, 1)*np.clip(u*2.2, 0, 1) - .35*np.clip((d + 4)/4, 0, 1)*(q < .6)   # canto en sombra
+                tono = np.where(dentro, np.clip(t, 0, 1), np.where(d < g, 0, tono)); toca = toca | (d < 1.4)
     return revelar(toca, tono, 6)
 def huella():
     x, y = _x/62, _y/62; c, s = np.cos(.22), np.sin(.22); x, y = c*x+s*y, -s*x+c*y; az = np.random.default_rng(7)
